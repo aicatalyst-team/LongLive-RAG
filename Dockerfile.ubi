@@ -4,7 +4,7 @@ WORKDIR /opt/app-root/src
 
 # Install system dependencies needed for OpenCV, pycocotools, and other native extensions
 USER 0
-RUN dnf install -y gcc gcc-c++ python3-devel mesa-libGL libgomp && dnf clean all
+RUN dnf install -y gcc gcc-c++ python3-devel mesa-libGL libgomp git && dnf clean all
 USER 1001
 
 # Copy requirements first for layer caching
@@ -18,8 +18,7 @@ RUN sed \
     -e '/^git+https:\/\/github.com\/openai\/CLIP.git/d' \
     -e '/^torchao/d' \
     -e '/^onnxscript/d' \
-    requirements.txt > requirements-ubi.txt && \
-    echo "" >> requirements-ubi.txt
+    requirements.txt > requirements-ubi.txt
 
 # Install PyTorch CPU first (separate to avoid index conflicts)
 RUN pip install --no-cache-dir \
@@ -29,21 +28,17 @@ RUN pip install --no-cache-dir \
 # Install remaining requirements
 RUN pip install --no-cache-dir -r requirements-ubi.txt
 
-# Install CLIP from GitHub (needs git)
-USER 0
-RUN dnf install -y git && dnf clean all
-USER 1001
+# Install CLIP from GitHub
 RUN pip install --no-cache-dir git+https://github.com/openai/CLIP.git
 
 # Copy application code
 COPY . .
 
-# OpenShift compatibility
+# OpenShift compatibility: must run chgrp as root
+USER 0
 RUN chgrp -R 0 /opt/app-root && chmod -R g=u /opt/app-root
-
-# No EXPOSE - this is a batch inference tool, not a server
 USER 1001
 
-# Default: show help info about the inference script
+# No EXPOSE - this is a batch inference tool, not a server
 ENTRYPOINT ["python"]
 CMD ["-c", "import torch; import omegaconf; import pipeline; import ae; import wan; print('LongLive-RAG container ready. Use inference.sh to run inference.')"]
