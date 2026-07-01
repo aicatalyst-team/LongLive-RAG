@@ -1,0 +1,16 @@
+.git
+*.md
+LICENSE
+kubernetes/
+poc-plan.md
+__pycache__/
+*.pyc
+.env*
+checkpoints/
+datasets/
+toydatasets/
+videos/
+wan_models/
+assets/
+*.png
+*.mp4
