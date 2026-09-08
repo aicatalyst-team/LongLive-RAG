@@ -1,4 +1,10 @@
-<img src="assets/longliverag-logo.png" width="560" alt="LongLive-RAG logo"/>
+> [!WARNING]
+> **This repository is archived.**
+>
+> Archived on 2026-09-08 by the AI Catalyst Platform Team.
+> It is read-only and no longer maintained.
+
+---<img src="assets/longliverag-logo.png" width="560" alt="LongLive-RAG logo"/>
 
 # 🔍 LongLive-RAG: A General Retrieval-Augmented Framework for Long Video Generation
 
